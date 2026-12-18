@@ -2,11 +2,19 @@
   {
     "guid": "613275a8-a917-47cb-95f2-14927c57fd0a",
     "name": "RTÉ Live TV",
-    "description": "Experimental RTÉ live channels and programme guide. Playback requires unencrypted HLS.",
+    "description": "Experimental RTÉ live channels and programme guide.",
     "overview": "RTÉ live TV and XMLTV guide",
     "owner": "gwilsonmail",
     "category": "LiveTV",
     "versions": [
+      {
+        "version": "0.1.0.2",
+        "changelog": "Allow standard HTTPS AES-128 HLS with identity key format. Playback remains unverified.",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/gwilsonmail/jellyfin-rte-live-tv/main/rte-live-tv-jellyfin-12-0.1.0.2.zip",
+        "checksum": "38d8f48f35217f2993fbeedb5ad9f237",
+        "timestamp": "2026-12-18T15:45:29.222Z"
+      },
       {
         "version": "0.1.0.1",
         "changelog": "Clarifies why RTÉ playlists are rejected. Playback support is unchanged.",

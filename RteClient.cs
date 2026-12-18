@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using System.Xml.Linq;
 
 namespace Jellyfin.Plugin.RteLiveTv;
@@ -114,30 +115,54 @@ public sealed class RteClient
         using var manifestResponse = await client.GetAsync(uri, ct).ConfigureAwait(false);
         manifestResponse.EnsureSuccessStatusCode();
         var manifest = await manifestResponse.Content.ReadAsStringAsync(ct).ConfigureAwait(false);
-        CheckManifest(manifest);
+        CheckManifest(manifest, manifestResponse.RequestMessage?.RequestUri ?? uri);
         if (manifest.Contains("#EXT-X-STREAM-INF", StringComparison.Ordinal))
         {
             var child = manifest.Split('\n').Select(l => l.Trim()).FirstOrDefault(l => l.Length > 0 && !l.StartsWith('#'));
             if (child is null) throw new InvalidDataException("RTÉ returned an empty HLS master playlist.");
-            using var childResponse = await client.GetAsync(new Uri(manifestResponse.RequestMessage?.RequestUri ?? uri, child), ct).ConfigureAwait(false);
+            var childUri = new Uri(manifestResponse.RequestMessage?.RequestUri ?? uri, child);
+            if (childUri.Scheme != Uri.UriSchemeHttps)
+                throw new InvalidOperationException("RTÉ returned a non-HTTPS HLS rendition.");
+            using var childResponse = await client.GetAsync(childUri, ct).ConfigureAwait(false);
             childResponse.EnsureSuccessStatusCode();
-            CheckManifest(await childResponse.Content.ReadAsStringAsync(ct).ConfigureAwait(false));
+            CheckManifest(await childResponse.Content.ReadAsStringAsync(ct).ConfigureAwait(false),
+                childResponse.RequestMessage?.RequestUri ?? new Uri(manifestResponse.RequestMessage?.RequestUri ?? uri, child));
             return childResponse.RequestMessage?.RequestUri
                 ?? new Uri(manifestResponse.RequestMessage?.RequestUri ?? uri, child);
         }
         return uri;
     }
 
-    private static void CheckManifest(string manifest)
+    private static void CheckManifest(string manifest, Uri playlistUri)
     {
         if (!manifest.TrimStart().StartsWith("#EXTM3U", StringComparison.Ordinal))
             throw new InvalidOperationException("RTÉ returned a non-HLS response (possibly HTML or DASH).");
         if (manifest.Contains("#EXT-X-ENDLIST", StringComparison.Ordinal))
             throw new InvalidOperationException("RTÉ returned a finite HLS playlist, not a live stream.");
-        if (manifest.Contains("#EXT-X-SESSION-KEY:", StringComparison.Ordinal)
-            || manifest.Split('\n').Any(l => l.TrimStart().StartsWith("#EXT-X-KEY:", StringComparison.Ordinal)
-                && !l.Contains("METHOD=NONE", StringComparison.Ordinal)))
-            throw new InvalidOperationException("RTÉ returned an encrypted HLS playlist. Encrypted playback is unsupported.");
+
+        foreach (var line in manifest.Split('\n').Select(l => l.Trim()))
+        {
+            if (!line.StartsWith("#EXT-X-KEY:", StringComparison.Ordinal)
+                && !line.StartsWith("#EXT-X-SESSION-KEY:", StringComparison.Ordinal)) continue;
+
+            var attributes = line[(line.IndexOf(':') + 1)..];
+            var method = Attribute(attributes, "METHOD");
+            if (method == "NONE") continue;
+            var format = Attribute(attributes, "KEYFORMAT");
+            if (method != "AES-128" || (format is not null && format != "identity"))
+                throw new InvalidOperationException("RTÉ uses an unsupported HLS encryption method or key format.");
+
+            var keyUri = Attribute(attributes, "URI");
+            if (string.IsNullOrWhiteSpace(keyUri) || !Uri.TryCreate(playlistUri, keyUri, out var resolved)
+                || resolved.Scheme != Uri.UriSchemeHttps)
+                throw new InvalidOperationException("RTÉ AES-128 key URI is missing or does not use HTTPS.");
+        }
+    }
+
+    private static string? Attribute(string attributes, string name)
+    {
+        var match = Regex.Match(attributes, @"(?:^|,)\s*" + name + @"=(?:""([^""]*)""|([^,]*))");
+        return !match.Success ? null : (match.Groups[1].Success ? match.Groups[1].Value : match.Groups[2].Value.Trim());
     }
 
     private static string? Str(JsonElement element, string name)
