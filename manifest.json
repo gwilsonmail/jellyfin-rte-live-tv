@@ -8,6 +8,14 @@
     "category": "LiveTV",
     "versions": [
       {
+        "version": "0.1.0.1",
+        "changelog": "Clarifies why RTÉ playlists are rejected. Playback support is unchanged.",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/gwilsonmail/jellyfin-rte-live-tv/main/rte-live-tv-jellyfin-12-0.1.0.1.zip",
+        "checksum": "b64e1e179a470d290eb468bedfafb7fa",
+        "timestamp": "2026-12-18T15:21:36.168Z"
+      },
+      {
         "version": "0.1.0.0",
         "changelog": "Initial experimental Jellyfin 12 build. Playback remains unverified.",
         "targetAbi": "12.0.0.0",

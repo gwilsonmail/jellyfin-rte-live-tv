@@ -130,12 +130,14 @@ public sealed class RteClient
 
     private static void CheckManifest(string manifest)
     {
-        if (!manifest.TrimStart().StartsWith("#EXTM3U", StringComparison.Ordinal)
-            || manifest.Contains("#EXT-X-ENDLIST", StringComparison.Ordinal)
-            || manifest.Contains("#EXT-X-SESSION-KEY:", StringComparison.Ordinal)
+        if (!manifest.TrimStart().StartsWith("#EXTM3U", StringComparison.Ordinal))
+            throw new InvalidOperationException("RTÉ returned a non-HLS response (possibly HTML or DASH).");
+        if (manifest.Contains("#EXT-X-ENDLIST", StringComparison.Ordinal))
+            throw new InvalidOperationException("RTÉ returned a finite HLS playlist, not a live stream.");
+        if (manifest.Contains("#EXT-X-SESSION-KEY:", StringComparison.Ordinal)
             || manifest.Split('\n').Any(l => l.TrimStart().StartsWith("#EXT-X-KEY:", StringComparison.Ordinal)
                 && !l.Contains("METHOD=NONE", StringComparison.Ordinal)))
-            throw new InvalidOperationException("RTÉ did not return an unencrypted live HLS playlist.");
+            throw new InvalidOperationException("RTÉ returned an encrypted HLS playlist. Encrypted playback is unsupported.");
     }
 
     private static string? Str(JsonElement element, string name)
