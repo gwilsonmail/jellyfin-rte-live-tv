@@ -12,7 +12,7 @@ Experimental Jellyfin plugin for RTÉ One, RTÉ2, RTÉjr and RTÉ News. It creat
 
 ## Status
 
-The schedule endpoint returned listings during development. Builds compile against Jellyfin 10.11 and 12. Playback remains unverified. The RTÉ player configuration endpoint returned a Cloudflare challenge from the development environment. The plugin supports HTTPS live HLS, including standard AES-128 with an identity-format HTTPS key URI handled by Jellyfin’s ffmpeg. It reports an error for other encryption methods or key formats. DRM licences are unsupported. Actual playback remains unverified. A separate audio rendition is not supported by the initial implementation.
+The schedule endpoint returned listings during development. Builds compile against Jellyfin 10.11 and 12. Playback remains unverified. The RTÉ player configuration endpoint returned a Cloudflare challenge from the development environment. The plugin supports HTTPS live HLS, including standard AES-128 and SAMPLE-AES with identity-format HTTPS key URIs handled by Jellyfin’s ffmpeg. It reports an error for other encryption methods or key formats. DRM licences are unsupported. Actual playback remains unverified. A separate audio rendition is not supported by the initial implementation.
 
 RTÉ may change these interfaces or require a different playback flow. Access depends on RTÉ's rights and service conditions. The VPN alone does not guarantee playback.
 

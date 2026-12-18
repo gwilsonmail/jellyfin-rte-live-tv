@@ -8,6 +8,14 @@
     "category": "LiveTV",
     "versions": [
       {
+        "version": "0.1.0.3",
+        "changelog": "Allow identity SAMPLE-AES where supported by ffmpeg and report unsupported encryption formats.",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/gwilsonmail/jellyfin-rte-live-tv/main/rte-live-tv-jellyfin-12-0.1.0.3.zip",
+        "checksum": "bb3e4b929fd42f19c4d08a61669005ef",
+        "timestamp": "2026-12-18T15:48:55.483Z"
+      },
+      {
         "version": "0.1.0.2",
         "changelog": "Allow standard HTTPS AES-128 HLS with identity key format. Playback remains unverified.",
         "targetAbi": "12.0.0.0",

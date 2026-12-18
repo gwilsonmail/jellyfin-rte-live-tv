@@ -149,13 +149,25 @@ public sealed class RteClient
             var method = Attribute(attributes, "METHOD");
             if (method == "NONE") continue;
             var format = Attribute(attributes, "KEYFORMAT");
-            if (method != "AES-128" || (format is not null && format != "identity"))
-                throw new InvalidOperationException("RTÉ uses an unsupported HLS encryption method or key format.");
+            if (method is not ("AES-128" or "SAMPLE-AES") || (format is not null && format != "identity"))
+            {
+                var safeMethod = method is "AES-128" or "SAMPLE-AES" or "SAMPLE-AES-CTR" ? method : "other";
+                var safeFormat = format switch
+                {
+                    null => "unspecified",
+                    "identity" => "identity",
+                    "com.apple.streamingkeydelivery" => "Apple FairPlay",
+                    "com.microsoft.playready" => "PlayReady",
+                    "urn:uuid:edef8ba9-79d6-4ace-a3c8-27dcd51d21ed" => "Widevine",
+                    _ => "other"
+                };
+                throw new InvalidOperationException($"RTÉ uses unsupported HLS encryption (method={safeMethod}, format={safeFormat}).");
+            }
 
             var keyUri = Attribute(attributes, "URI");
             if (string.IsNullOrWhiteSpace(keyUri) || !Uri.TryCreate(playlistUri, keyUri, out var resolved)
                 || resolved.Scheme != Uri.UriSchemeHttps)
-                throw new InvalidOperationException("RTÉ AES-128 key URI is missing or does not use HTTPS.");
+                throw new InvalidOperationException("RTÉ HLS key URI is missing or does not use HTTPS.");
         }
     }
 
