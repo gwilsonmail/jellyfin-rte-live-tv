@@ -1,3 +1,11 @@
+## Jellyfin 12 repository
+
+Add this URL under Dashboard → Plugins → Repositories:
+
+https://raw.githubusercontent.com/gwilsonmail/jellyfin-rte-live-tv/main/manifest.json
+
+Install RTÉ Live TV from the catalog and restart Jellyfin. Playback is experimental and unverified.
+
 # RTÉ Live TV for Jellyfin
 
 Experimental Jellyfin plugin for RTÉ One, RTÉ2, RTÉjr and RTÉ News. It creates an M3U tuner and XMLTV guide on startup. It reads programme listings from the RTÉ schedule feed on ThePlatform and attempts to resolve the current programme's live media through RTÉ's anonymous player session.

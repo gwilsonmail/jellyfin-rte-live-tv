@@ -1,0 +1,20 @@
+[
+  {
+    "guid": "613275a8-a917-47cb-95f2-14927c57fd0a",
+    "name": "RTÉ Live TV",
+    "description": "Experimental RTÉ live channels and programme guide. Playback requires unencrypted HLS.",
+    "overview": "RTÉ live TV and XMLTV guide",
+    "owner": "gwilsonmail",
+    "category": "LiveTV",
+    "versions": [
+      {
+        "version": "0.1.0.0",
+        "changelog": "Initial experimental Jellyfin 12 build. Playback remains unverified.",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/gwilsonmail/jellyfin-rte-live-tv/main/rte-live-tv-jellyfin-12.zip",
+        "checksum": "b3839a92290fff6343d046903e8e917a",
+        "timestamp": "2026-12-18T14:57:07.682Z"
+      }
+    ]
+  }
+]
