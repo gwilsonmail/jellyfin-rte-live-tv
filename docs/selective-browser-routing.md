@@ -19,6 +19,53 @@ Edge -> normal connection -> other websites
 
 HTTPS remains encrypted between the browser and the destination when using CONNECT without TLS interception. The NAS carries the traffic and can observe destination hostnames.
 
+## How containers connect to Gluetun
+
+### Shared network namespace
+
+The two qBittorrent containers share the original Gluetun container's network namespace. They use its interfaces, routes and firewall. Publish their Web UI ports on Gluetun.
+
+A Compose example for a separately managed container is
+
+~~~yaml
+services:
+  qbittorrent:
+    image: ghcr.io/hotio/qbittorrent:latest
+    network_mode: "container:gluetun"
+~~~
+
+For services in the same Compose project, `network_mode: "service:gluetun"` can be used. These are illustrative snippets. Keep the existing volumes, environment and port settings in your actual stack.
+
+### HTTP proxy over a Docker bridge
+
+The LAN Squid container and the regional Gluetun containers share a Docker network. Squid connects to the Gluetun HTTP proxies on port 8888. Each Gluetun container keeps its own network namespace.
+
+~~~text
+Edge -> LAN Squid -> gluetun-uk:8888 -> UK WireGuard tunnel
+                  -> gluetun-ireland:8888 -> Ireland WireGuard tunnel
+~~~
+
+Enable the HTTP proxy on each regional Gluetun service with
+
+~~~yaml
+environment:
+  - HTTPPROXY=on
+  - FIREWALL_INPUT_PORTS=8888
+~~~
+
+The Squid `cache_peer` and `cache_peer_access` rules select the parent. Port 8888 need not be published to the NAS LAN. Sharing a Docker bridge alone does not route traffic through a VPN.
+
+### Verify the links
+
+Run these read-only commands in the NAS SSH terminal
+
+~~~sh
+docker inspect --format '{{.Name}} network={{.HostConfig.NetworkMode}}' gluetun gluetun-uk gluetun-ireland qB-public-trackers qB-private-trackers lan-vpn-proxy
+docker inspect --format '{{.Name}} ID={{.Id}}' gluetun gluetun-uk gluetun-ireland
+~~~
+
+A network mode beginning with `container:` points to a shared network namespace. Compare its ID with the Gluetun IDs. For bridge-connected proxies, check their Docker network membership and the Gluetun proxy logs to verify the selected route.
+
 ## DNS path
 
 The PAC only compares hostnames. Edge can still perform independent DNS lookups, including prefetching, using its configured resolver or secure DNS settings. Those lookups may go through the desktop's normal network.
