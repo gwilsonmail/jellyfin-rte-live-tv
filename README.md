@@ -33,6 +33,10 @@ feed.entertainment.tv.theplatform.eu link.eu.theplatform.com
 
 The existing `.rte.ie` and `.rasset.ie` rules cover RTÉ hosts. A media CDN may use another hostname. If playback reaches a different CDN, inspect the routing logs and add the specific hostname to the Ireland ACL after identifying it. Shared CDN domains should not be routed wholesale. Ensure Jellyfin's proxy settings and local address exclusions remain configured.
 
+## Browser routing guide
+
+See [Selective browser routing through a NAS](docs/selective-browser-routing.md) for DNS and media paths, PAC and Squid examples, and verification steps.
+
 ## Build
 
 Use .NET SDK 9 for Jellyfin 10.11 or SDK 10 for Jellyfin 12.
